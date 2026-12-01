@@ -1,18 +1,20 @@
- # [Ruk en pluk]
+
+
+# Café Pluk
 
 ## Klantwens
-[De klant is de eigenaar van het cafe ruk en pluk. jaap heijden. hij wilt graag een website voor zijn cafe en in een bruine gezellige kroeg sfeer]
+De klant is de eigenaar van Café Pluk in Amsterdam. Hij wil een website in een gezellige, bruine kroegsfeer waarop gasten online een tafel kunnen reserveren en de backend automatisch bijhoudt hoeveel plekken er nog vrij zijn.
 
 ## Hoofdissues
-- [D) https://github.com/Janbol123/molecuul-master-game/issues/7
-- [E) https://github.com/Janbol123/molecuul-master-game/issues/8
-- [I)https://github.com/Janbol123/molecuul-master-game/issues/9
-- [M)https://github.com/Janbol123/molecuul-master-game/issues/10
+- [D) Klantvraag en ontwerp](https://github.com/Janbol123/molecuul-master-game/issues/7)
+- [E) Bouw en eerste tests](https://github.com/Janbol123/molecuul-master-game/issues/8)
+- [I) Verbetering en hertests](https://github.com/Janbol123/molecuul-master-game/issues/9)
+- [M) Uitleg en samenwerking](https://github.com/Janbol123/molecuul-master-game/issues/10)
 
 ## Zo gebruik je het
-1. [Waar begin je?]
-2. [Wat doe je en wat zie je daarna?]
+1. Open de startpagina van Café Pluk en ga naar het reserveringsformulier.
+2. Vul je naam, gewenste tijd en het aantal personen in en klik op reserveren. Je ziet direct of er nog plek is en je reservering wordt opgeslagen.
 
 ## Code en demo
-- [Broncode](https://github.com/TEAM/REPO)
-- [Open de demo](https://JULLIE-DEMO)
+- [Broncode](https://github.com/Janbol123/molecuul-master-game)
+- [Open de demo](https://github.com/Janbol123/molecuul-master-game) *(<- pas deze link later aan zodra jullie een live demo-link hebben)*
