@@ -1,740 +1,344 @@
 <!DOCTYPE html>
-<html lang="nl" class="h-full bg-slate-900 text-slate-100">
+<html lang="nl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Molecuul Master - Educatieve Chemie Game</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome Icons CDN -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    animation: {
-                        'pulse-fast': 'pulse 0.8s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-                        'bounce-short': 'bounce 0.5s ease-in-out 1',
-                        'float': 'float 3s ease-in-out infinite',
-                    },
-                    keyframes: {
-                        float: {
-                            '0%, 100%': { transform: 'translateY(0px)' },
-                            '50%': { transform: 'translateY(-8px)' },
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    <title>Café Pluk Amsterdam | Gezellige Bruine Kroeg & Reserveren</title>
     <style>
-        /* Custom glowing scrollbars and glassmorphism styling */
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #0f172a; }
-        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #475569; }
-        .glass-panel {
-            background: rgba(30, 41, 59, 0.75);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+        :root {
+            --bg-donker: #1e130c;
+            --bg-kaart: #2e1d13;
+            --bg-accent: #3d271a;
+            --goud: #d49649;
+            --goud-hover: #b87d35;
+            --tekst-licht: #f5e6d3;
+            --tekst-zacht: #cbb8a2;
+            --rand: #6e472b;
         }
-        .atom-badge {
-            box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-donker);
+            color: var(--tekst-licht);
+            font-family: 'Georgia', serif;
+            line-height: 1.6;
+        }
+
+        /* Navigatie */
+        nav {
+            background-color: rgba(30, 19, 12, 0.95);
+            border-bottom: 1px solid var(--rand);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--goud);
+            text-decoration: none;
+            letter-spacing: 1px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--tekst-licht);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--goud);
+        }
+
+        .btn-nav {
+            background-color: var(--goud);
+            color: #1e130c !important;
+            padding: 8px 16px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .btn-nav:hover {
+            background-color: var(--goud-hover);
+        }
+
+        /* Hero / Landingssectie */
+        .hero {
+            background: linear-gradient(rgba(22, 13, 8, 0.75), rgba(30, 19, 12, 0.95)),
+                        url('https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat;
+            padding: 100px 20px;
+            text-align: center;
+            border-bottom: 2px solid var(--rand);
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            color: var(--goud);
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.8);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 650px;
+            margin: 0 auto 30px auto;
+            color: var(--tekst-licht);
+        }
+
+        .btn-hero {
+            display: inline-block;
+            background-color: var(--goud);
+            color: #1e130c;
+            padding: 14px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: background-color 0.2s, transform 0.2s;
+        }
+
+        .btn-hero:hover {
+            background-color: var(--goud-hover);
+            transform: translateY(-2px);
+        }
+
+        /* Algemene container */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 60px 20px;
+        }
+
+        h2 {
+            color: var(--goud);
+            font-size: 2rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        /* Sfeer & Kaart Highlights */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .sfeer-kaart {
+            background-color: var(--bg-kaart);
+            border: 1px solid var(--rand);
+            border-radius: 10px;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .sfeer-kaart h3 {
+            color: var(--goud);
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+
+        .sfeer-kaart p {
+            color: var(--tekst-zacht);
+            font-size: 0.95rem;
+        }
+
+        /* Reserveringssectie */
+        .reserveren-wrapper {
+            background-color: var(--bg-kaart);
+            border: 2px solid var(--rand);
+            border-radius: 12px;
+            padding: 35px;
+            max-width: 600px;
+            margin: 0 auto;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        .reserveren-wrapper p.subtekst {
+            text-align: center;
+            color: var(--tekst-zacht);
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--tekst-licht);
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 18px;
+            border-radius: 6px;
+            border: 1px solid var(--rand);
+            background-color: var(--bg-donker);
+            color: var(--tekst-licht);
+            font-family: inherit;
+            font-size: 1rem;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--goud);
+        }
+
+        button.btn-submit {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--goud);
+            color: #1e130c;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button.btn-submit:hover {
+            background-color: var(--goud-hover);
+        }
+
+        /* Meldingen vanuit Flask backend */
+        .melding-goed {
+            background-color: #245933;
+            border: 1px solid #3fa35b;
+            color: #e8f8ed;
+            padding: 14px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .melding-fout {
+            background-color: #782020;
+            border: 1px solid #c93b3b;
+            color: #fce8e8;
+            padding: 14px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        /* Info & Footer */
+        .info-balk {
+            background-color: var(--bg-accent);
+            border-top: 1px solid var(--rand);
+            padding: 40px 20px;
+            text-align: center;
+            color: var(--tekst-zacht);
+        }
+
+        .info-balk h3 {
+            color: var(--goud);
+            margin-bottom: 10px;
+        }
+
+        footer {
+            background-color: #140c07;
+            text-align: center;
+            padding: 18px;
+            font-size: 0.85rem;
+            color: #8c7a6b;
         }
     </style>
 </head>
-<body class="h-full flex flex-col font-sans select-none antialiased overflow-x-hidden">
+<body>
 
-    <!-- TOP HEADER / NAVBAR -->
-    <header class="w-full bg-slate-950/80 border-b border-slate-800 backdrop-blur-md sticky top-0 z-40 px-4 py-3">
-        <div class="max-w-5xl mx-auto flex items-center justify-between">
-            <!-- Game Logo -->
-            <div class="flex items-center gap-3 cursor-pointer" onclick="showScreen('menu')">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-white shadow-lg shadow-cyan-500/30 animate-float">
-                    <i class="fa-solid font-bold fa-flask-vial text-xl"></i>
-                </div>
-                <div>
-                    <h1 class="font-extrabold text-lg sm:text-xl bg-gradient-to-r from-cyan-400 via-blue-400 to-indigo-400 bg-clip-text text-transparent leading-tight">
-                        Molecuul Master
-                    </h1>
-                    <p class="text-xs text-slate-400 font-medium hidden sm:block">Educatieve Chemie Game • Klas 2</p>
-                </div>
-            </div>
-
-            <!-- Stats Bar (Visible during gameplay) -->
-            <div id="topStatsBar" class="hidden items-center gap-4 sm:gap-6">
-                <!-- Hearts / Lives -->
-                <div class="flex items-center gap-1.5 bg-slate-900/80 px-3 py-1.5 rounded-lg border border-slate-800">
-                    <i class="fa-solid fa-heart text-red-500 text-sm"></i>
-                    <span id="livesDisplay" class="font-bold text-slate-200 text-sm sm:text-base">3</span>
-                </div>
-                <!-- Score -->
-                <div class="flex items-center gap-2 bg-slate-900/80 px-3 py-1.5 rounded-lg border border-slate-800">
-                    <i class="fa-solid fa-star text-amber-400 text-sm"></i>
-                    <span id="scoreDisplay" class="font-bold text-amber-400 text-sm sm:text-base">0</span>
-                </div>
-                <!-- Streak -->
-                <div class="hidden sm:flex items-center gap-1.5 bg-slate-900/80 px-3 py-1.5 rounded-lg border border-slate-800">
-                    <i class="fa-solid fa-fire text-orange-500 text-sm"></i>
-                    <span id="streakDisplay" class="font-bold text-orange-400 text-sm">0x</span>
-                </div>
-            </div>
-
-            <!-- Controls (Sound & Menu) -->
-            <div class="flex items-center gap-2">
-                <button id="soundToggleBtn" onclick="toggleSound()" class="p-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white transition" title="Geluid Aan/Uit">
-                    <i id="soundIcon" class="fa-solid fa-volume-high"></i>
-                </button>
-                <button onclick="showScreen('menu')" class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white transition">
-                    <i class="fa-solid fa-house sm:mr-1"></i> <span class="hidden sm:inline">Menu</span>
-                </button>
-            </div>
+    <!-- Navigatiebalk -->
+    <nav>
+        <a href="#" class="logo">🍺 Café Pluk</a>
+        <div class="nav-links">
+            <a href="#over-ons">Over Pluk</a>
+            <a href="#kaart">Op de tap & kaart</a>
+            <a href="#reserveren" class="btn-nav">Tafel reserveren</a>
         </div>
+    </nav>
+
+    <!-- Landingspagina Hero -->
+    <header class="hero">
+        <h1>Welkom bij Café Pluk</h1>
+        <p>Dé gezelligste bruine kroeg van Amsterdam. Kom langs voor een vers getapt biertje, warme bitterballen en een avond vol goede verhalen aan de bar.</p>
+        <a href="#reserveren" class="btn-hero">Reserveer direct je tafel</a>
     </header>
 
-    <!-- MAIN CONTAINER -->
-    <main class="flex-1 max-w-5xl w-full mx-auto p-4 sm:p-6 flex flex-col justify-center">
-
-        <!-- SCREEN 1: MAIN MENU -->
-        <section id="menuScreen" class="space-y-8 py-4">
-            <!-- Hero Title -->
-            <div class="text-center space-y-3 max-w-2xl mx-auto">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs font-semibold">
-                    <i class="fa-solid fa-atom"></i> Scheikunde Oefenprogramma
-                </div>
-                <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight">
-                    Word de ultieme <span class="bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">Molecuul Expert!</span>
-                </h2>
-                <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
-                    Test en verbeter je kennis van alledaagse molecuulformules. Kies een niveau en verzamel punten!
-                </p>
+    <!-- Over ons & Sfeer -->
+    <section id="over-ons" class="container">
+        <h2>De echte Amsterdamse kroegsfeer</h2>
+        <div id="kaart" class="grid-3">
+            <div class="sfeer-kaart">
+                <h3>🍻 Speciaalbier van de tap</h3>
+                <p>Van een fris Amsterdams pilsje tot kruidige seizoensbieren van lokale brouwerijen, altijd op perfecte temperatuur getapt.</p>
             </div>
-
-            <!-- Highscore Banner -->
-            <div class="glass-panel p-4 rounded-2xl max-w-md mx-auto flex items-center justify-between border border-cyan-500/20">
-                <div class="flex items-center gap-3">
-                    <div class="p-3 bg-amber-500/20 text-amber-400 rounded-xl">
-                        <i class="fa-solid fa-trophy text-2xl"></i>
-                    </div>
-                    <div>
-                        <p class="text-xs text-slate-400 uppercase font-bold tracking-wider">Persoonlijk Record</p>
-                        <p id="highScoreText" class="text-xl font-extrabold text-white">0 Punten</p>
-                    </div>
-                </div>
-                <button onclick="resetHighScore()" class="text-xs text-slate-500 hover:text-slate-300 underline">
-                    Reset
-                </button>
+            <div class="sfeer-kaart">
+                <h3>🧀 Borrelhappen & Classics</h3>
+                <p>Ouderwetse kaasstengels, ambachtelijke bitterballen en onze beroemde borrelplank voor bij de vrijdagmiddagborrel.</p>
             </div>
-
-            <!-- Level Selection Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-4xl mx-auto">
-                <!-- Level 1 Card -->
-                <div onclick="startLevel(1)" class="glass-panel hover:border-cyan-500/50 p-6 rounded-2xl cursor-pointer transition-all hover:-translate-y-1 group flex flex-col justify-between">
-                    <div class="space-y-4">
-                        <div class="w-12 h-12 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-xl font-bold group-hover:bg-cyan-500 group-hover:text-slate-900 transition-colors">
-                            1
-                        </div>
-                        <div>
-                            <h3 class="text-lg font-bold text-white group-hover:text-cyan-400 transition-colors">Formule Matchen</h3>
-                            <p class="text-xs text-slate-400 mt-1">Herken de juiste molecuulnaam bij de chemische formule (Multiple Choice).</p>
-                        </div>
-                    </div>
-                    <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs text-cyan-400 font-semibold">
-                        <span>3 Levens • Normaal</span>
-                        <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
-                    </div>
-                </div>
-
-                <!-- Level 2 Card -->
-                <div onclick="startLevel(2)" class="glass-panel hover:border-blue-500/50 p-6 rounded-2xl cursor-pointer transition-all hover:-translate-y-1 group flex flex-col justify-between">
-                    <div class="space-y-4">
-                        <div class="w-12 h-12 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-xl font-bold group-hover:bg-blue-500 group-hover:text-slate-900 transition-colors">
-                            2
-                        </div>
-                        <div>
-                            <h3 class="text-lg font-bold text-white group-hover:text-blue-400 transition-colors">Formule Bouwen</h3>
-                            <p class="text-xs text-slate-400 mt-1">Stel zelf de aantallen atomen per element in om het molecuul te maken.</p>
-                        </div>
-                    </div>
-                    <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs text-blue-400 font-semibold">
-                        <span>Interactief • Uitdagend</span>
-                        <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
-                    </div>
-                </div>
-
-                <!-- Level 3 Card -->
-                <div onclick="startLevel(3)" class="glass-panel hover:border-amber-500/50 p-6 rounded-2xl cursor-pointer transition-all hover:-translate-y-1 group flex flex-col justify-between">
-                    <div class="space-y-4">
-                        <div class="w-12 h-12 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl font-bold group-hover:bg-amber-500 group-hover:text-slate-900 transition-colors">
-                            ⚡
-                        </div>
-                        <div>
-                            <h3 class="text-lg font-bold text-white group-hover:text-amber-400 transition-colors">Speedrun Expert</h3>
-                            <p class="text-xs text-slate-400 mt-1">Los zoveel mogelijk vragen op binnen 45 seconden! (+3s bonus / -5s straf).</p>
-                        </div>
-                    </div>
-                    <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs text-amber-400 font-semibold">
-                        <span>Tegen de Klok • Snelheid</span>
-                        <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
-                    </div>
-                </div>
+            <div class="sfeer-kaart">
+                <h3>🕯️ Warm & Ongedwongen</h3>
+                <p>Donker hout, kaarslicht en goede muziek. Of je nu met z'n tweeën komt of met een groep vrienden: bij Pluk voel je je thuis.</p>
             </div>
-        </section>
+        </div>
+    </section>
 
-        <!-- SCREEN 2: GAMEPLAY AREA -->
-        <section id="gameScreen" class="hidden max-w-2xl mx-auto w-full space-y-6">
+    <!-- Reserveringsformulier (gekoppeld aan app.py backend) -->
+    <section id="reserveren" class="container">
+        <div class="reserveren-wrapper">
+            <h2>Reserveer een tafel</h2>
+            <p class="subtekst">We hebben 30 plekken per tijdstip. Vul je gegevens in en zie direct of er nog plek vrij is.</p>
 
-            <!-- Level Header & Progress Bar -->
-            <div class="space-y-2">
-                <div class="flex items-center justify-between text-xs sm:text-sm text-slate-400">
-                    <span id="levelBadge" class="font-bold text-cyan-400 uppercase tracking-wider">Niveau 1</span>
-                    <span id="questionCounter" class="font-semibold">Vraag 1 van 10</span>
+            {% if melding %}
+                <div class="{{ 'melding-goed' if succes else 'melding-fout' }}">
+                    {{ melding }}
                 </div>
-                <!-- Progress bar or Timer bar -->
-                <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden border border-slate-700/50">
-                    <div id="progressBar" class="bg-gradient-to-r from-cyan-500 to-blue-500 h-full w-0 transition-all duration-300"></div>
-                </div>
-            </div>
+            {% endif %}
 
-            <!-- Question & Molecule Display Card -->
-            <div class="glass-panel p-6 sm:p-8 rounded-2xl text-center space-y-6 relative overflow-hidden">
-                <div class="space-y-2">
-                    <p id="questionPrompt" class="text-slate-400 text-sm font-semibold uppercase tracking-wider">Wat is de juiste naam?</p>
-                    <div id="moleculeDisplay" class="text-4xl sm:text-6xl font-black text-white py-4 tracking-wider flex items-center justify-center min-h-[90px]">
-                        H<sub>2</sub>O
-                    </div>
-                    <p id="moleculeDescription" class="text-xs sm:text-sm text-slate-400 italic">Vloeistof essentieel voor al het leven op aarde.</p>
-                </div>
+            <form method="POST" action="/#reserveren">
+                <label for="naam">Je naam</label>
+                <input type="text" id="naam" name="naam" placeholder="Bijv. Sanne" required>
 
-                <!-- POWER-UPS / HINT BUTTON BAR -->
-                <div class="flex items-center justify-center gap-3 pt-2">
-                    <button id="hintBtn" onclick="useHint()" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 hover:bg-amber-500/20 text-xs font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed">
-                        <i class="fa-solid fa-lightbulb"></i> <span id="hintBtnText">Gebruik Hint (1 beschikbaar)</span>
-                    </button>
-                </div>
-            </div>
+                <label for="datum_tijd">Datum en tijd</label>
+                <input type="datetime-local" id="datum_tijd" name="datum_tijd" required>
 
-            <!-- LEVEL 1: MULTIPLE CHOICE OPTIONS -->
-            <div id="level1Container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <button onclick="checkAnswer(0)" class="option-btn glass-panel hover:bg-slate-800 p-4 rounded-xl text-left font-bold text-slate-200 border border-slate-700/60 hover:border-cyan-500/50 transition flex items-center justify-between">
-                    <span class="option-text">Water</span>
-                    <span class="w-7 h-7 rounded-lg bg-slate-800 text-slate-400 text-xs flex items-center justify-center">A</span>
-                </button>
-                <button onclick="checkAnswer(1)" class="option-btn glass-panel hover:bg-slate-800 p-4 rounded-xl text-left font-bold text-slate-200 border border-slate-700/60 hover:border-cyan-500/50 transition flex items-center justify-between">
-                    <span class="option-text">Koolstofdioxide</span>
-                    <span class="w-7 h-7 rounded-lg bg-slate-800 text-slate-400 text-xs flex items-center justify-center">B</span>
-                </button>
-                <button onclick="checkAnswer(2)" class="option-btn glass-panel hover:bg-slate-800 p-4 rounded-xl text-left font-bold text-slate-200 border border-slate-700/60 hover:border-cyan-500/50 transition flex items-center justify-between">
-                    <span class="option-text">Methaan</span>
-                    <span class="w-7 h-7 rounded-lg bg-slate-800 text-slate-400 text-xs flex items-center justify-center">C</span>
-                </button>
-                <button onclick="checkAnswer(3)" class="option-btn glass-panel hover:bg-slate-800 p-4 rounded-xl text-left font-bold text-slate-200 border border-slate-700/60 hover:border-cyan-500/50 transition flex items-center justify-between">
-                    <span class="option-text">Zuurstof</span>
-                    <span class="w-7 h-7 rounded-lg bg-slate-800 text-slate-400 text-xs flex items-center justify-center">D</span>
-                </button>
-            </div>
+                <label for="personen">Aantal personen</label>
+                <input type="number" id="personen" name="personen" min="1" max="30" value="2" required>
 
-            <!-- LEVEL 2: ATOM STEPPER BUILDER -->
-            <div id="level2Container" class="hidden glass-panel p-6 rounded-2xl space-y-6">
-                <p class="text-xs text-center text-slate-400 font-semibold uppercase tracking-wider">Stel de aantallen atomen in:</p>
-                
-                <div id="atomStepperList" class="space-y-4">
-                    <!-- Dynamic Element Steppers generate here -->
-                </div>
+                <button type="submit" class="btn-submit">Bevestig reservering</button>
+            </form>
+        </div>
+    </section>
 
-                <button onclick="checkBuilderAnswer()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white font-bold text-sm shadow-lg shadow-blue-500/25 transition">
-                    Controleer Formule <i class="fa-solid fa-check ml-1"></i>
-                </button>
-            </div>
+    <!-- Locatie & Openingstijden -->
+    <section class="info-balk">
+        <h3>Kom gezellig langs in Amsterdam</h3>
+        <p>📍 Prinsengracht 142, Amsterdam &nbsp;|&nbsp; 🕒 Di t/m Zo geopend vanaf 15:00 uur</p>
+    </section>
 
-            <!-- FEEDBACK MESSAGE OVERLAY -->
-            <div id="feedbackBox" class="hidden p-4 rounded-xl text-center font-bold text-sm transition-all">
-                <span id="feedbackText">Goed gedaan!</span>
-            </div>
-        </section>
-
-        <!-- SCREEN 3: GAME OVER / RESULT SCREEN -->
-        <section id="resultScreen" class="hidden max-w-md mx-auto w-full glass-panel p-8 rounded-3xl text-center space-y-6">
-            <div id="resultIconContainer" class="w-20 h-20 mx-auto rounded-full bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-4xl">
-                <i class="fa-solid fa-trophy"></i>
-            </div>
-
-            <div>
-                <h3 id="resultTitle" class="text-2xl font-black text-white">Gefeliciteerd!</h3>
-                <p id="resultSubtitle" class="text-xs text-slate-400 mt-1">Je hebt de ronde voltooid.</p>
-            </div>
-
-            <!-- Score Summary Card -->
-            <div class="bg-slate-900/80 p-4 rounded-2xl border border-slate-800 grid grid-cols-2 gap-4">
-                <div>
-                    <p class="text-xs text-slate-400 font-semibold">Behaalde Score</p>
-                    <p id="finalScore" class="text-2xl font-black text-amber-400">0</p>
-                </div>
-                <div>
-                    <p class="text-xs text-slate-400 font-semibold">Nieuw Record?</p>
-                    <p id="isNewRecord" class="text-2xl font-black text-cyan-400">Nee</p>
-                </div>
-            </div>
-
-            <!-- Action Buttons -->
-            <div class="space-y-2 pt-2">
-                <button onclick="restartCurrentLevel()" class="w-full py-3.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-cyan-500/20 transition">
-                    <i class="fa-solid fa-rotate-right mr-1"></i> Nog een keer spelen
-                </button>
-                <button onclick="showScreen('menu')" class="w-full py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm transition">
-                    <i class="fa-solid fa-house mr-1"></i> Terug naar het Menu
-                </button>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- FOOTER -->
-    <footer class="w-full border-t border-slate-800/80 py-4 text-center text-xs text-slate-500">
-        Molecuul Master • Educatieve Chemie Game
+    <footer>
+        &copy; 2026 Café Pluk Amsterdam — Gemaakt voor SE 2 Informatica
     </footer>
 
-    <script>
-        // MOLECULE DATABASE (ALLEDAGSE STOFFEN KLAS 2)
-        const MOLECULES = [
-            { name: "Water", formula: "H2O", hint: "Vloeistof die je dagelijks drinkt.", atoms: { H: 2, O: 1 } },
-            { name: "Koolstofdioxide", formula: "CO2", hint: "Gas dat je uitademt en in prikfrisdrank zit.", atoms: { C: 1, O: 2 } },
-            { name: "Zuurstof", formula: "O2", hint: "Onmisbaar gas dat we inademen om te leven.", atoms: { O: 2 } },
-            { name: "Stikstof", formula: "N2", hint: "Het meest voorkomende gas in de lucht (78%).", atoms: { N: 2 } },
-            { name: "Methaan", formula: "CH4", hint: "Aardgas dat wordt gebruikt om mee te koken.", atoms: { C: 1, H: 4 } },
-            { name: "Ammoniak", formula: "NH3", hint: "Schoonmaakmiddel met een hele sterke geur.", atoms: { N: 1, H: 3 } },
-            { name: "Keukenzout", formula: "NaCl", hint: "Witte korrels die je op je patat of eitje strooit.", atoms: { Na: 1, Cl: 1 } },
-            { name: "Glucose (Suiker)", formula: "C6H12O6", hint: "Zoete stof die energie geeft aan je lichaam.", atoms: { C: 6, H: 12, O: 6 } },
-            { name: "Koolstofmonoxide", formula: "CO", hint: "Gevaarlijk, kleurloos en reukloos dodelijk gas.", atoms: { C: 1, O: 1 } },
-            { name: "Waterstof", formula: "H2", hint: "Lichtste gas in het heelal.", atoms: { H: 2 } },
-            { name: "Ethanol (Alcohol)", formula: "C2H6O", hint: "Stof die in desinfectiemiddelen en drank zit.", atoms: { C: 2, H: 6, O: 1 } },
-            { name: "Salpeterzuur", formula: "HNO3", hint: "Sterk zuur dat in kunstmest wordt gebruikt.", atoms: { H: 1, N: 1, O: 3 } }
-        ];
-
-        // GAME STATE
-        let currentLevel = 1;
-        let currentQuestionIndex = 0;
-        let score = 0;
-        let lives = 3;
-        let streak = 0;
-        let hintsLeft = 1;
-        let soundEnabled = true;
-        let speedrunTimeLeft = 45;
-        let timerInterval = null;
-        let currentQuestionsList = [];
-        let currentAnswer = null;
-        let userAtomBuilder = {};
-        let highScore = localStorage.getItem('molecuulMasterHighScore') ? parseInt(localStorage.getItem('molecuulMasterHighScore')) : 0;
-
-        // AUDIO SYNTHESIZER (Web Audio API - No external files needed)
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-
-        function playSound(type) {
-            if (!soundEnabled) return;
-            try {
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-
-                const now = audioCtx.currentTime;
-
-                if (type === 'correct') {
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(523.25, now); // C5
-                    osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.1); // E5
-                    gain.gain.setValueAtTime(0.2, now);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
-                    osc.start(now);
-                    osc.stop(now + 0.3);
-                } else if (type === 'wrong') {
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(220, now); // A3
-                    osc.frequency.exponentialRampToValueAtTime(110, now + 0.2); // A2
-                    gain.gain.setValueAtTime(0.3, now);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
-                    osc.start(now);
-                    osc.stop(now + 0.3);
-                } else if (type === 'click') {
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(400, now);
-                    gain.gain.setValueAtTime(0.1, now);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
-                    osc.start(now);
-                    osc.stop(now + 0.05);
-                } else if (type === 'win') {
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(440, now);
-                    osc.frequency.setValueAtTime(554.37, now + 0.1);
-                    osc.frequency.setValueAtTime(659.25, now + 0.2);
-                    osc.frequency.setValueAtTime(880, now + 0.3);
-                    gain.gain.setValueAtTime(0.2, now);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
-                    osc.start(now);
-                    osc.stop(now + 0.5);
-                }
-            } catch (e) {
-                console.log("Audio not supported or blocked");
-            }
-        }
-
-        function toggleSound() {
-            soundEnabled = !soundEnabled;
-            const icon = document.getElementById('soundIcon');
-            icon.className = soundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
-            playSound('click');
-        }
-
-        function showScreen(screenId) {
-            document.getElementById('menuScreen').classList.add('hidden');
-            document.getElementById('gameScreen').classList.add('hidden');
-            document.getElementById('resultScreen').classList.add('hidden');
-
-            const topStats = document.getElementById('topStatsBar');
-
-            if (screenId === 'menu') {
-                document.getElementById('menuScreen').classList.remove('hidden');
-                topStats.classList.add('hidden');
-                clearInterval(timerInterval);
-                updateHighScoreDisplay();
-            } else if (screenId === 'game') {
-                document.getElementById('gameScreen').classList.remove('hidden');
-                topStats.classList.remove('hidden');
-                topStats.classList.add('flex');
-            } else if (screenId === 'result') {
-                document.getElementById('resultScreen').classList.remove('hidden');
-                topStats.classList.add('hidden');
-                clearInterval(timerInterval);
-            }
-        }
-
-        function formatFormula(formula) {
-            // Converts e.g. H2O -> H<sub>2</sub>O
-            return formula.replace(/(\d+)/g, '<sub>$1</sub>');
-        }
-
-        function updateHighScoreDisplay() {
-            document.getElementById('highScoreText').innerText = highScore + ' Punten';
-        }
-
-        function updateStatsUI() {
-            document.getElementById('livesDisplay').innerText = lives;
-            document.getElementById('scoreDisplay').innerText = score;
-            document.getElementById('streakDisplay').innerText = streak + 'x';
-        }
-
-        function updateHintButtonUI() {
-            const hintBtn = document.getElementById('hintBtn');
-            if (hintsLeft <= 0) {
-                hintBtn.disabled = true;
-                hintBtn.querySelector('#hintBtnText').innerText = 'Geen hints meer';
-            } else {
-                hintBtn.disabled = false;
-                hintBtn.querySelector('#hintBtnText').innerText = `Gebruik Hint (${hintsLeft} beschikbaar)`;
-            }
-        }
-
-        function useHint() {
-            if (hintsLeft <= 0) return;
-            playSound('click');
-            hintsLeft--;
-            alert("💡 Hint: " + currentAnswer.hint);
-            updateHintButtonUI();
-        }
-
-        function showFeedback(isCorrect, message) {
-            const box = document.getElementById('feedbackBox');
-            const text = document.getElementById('feedbackText');
-            text.innerText = message;
-            
-            if (isCorrect) {
-                box.className = 'p-4 rounded-xl text-center font-bold text-sm transition-all bg-emerald-600/40 border border-emerald-500/60 text-emerald-200';
-            } else {
-                box.className = 'p-4 rounded-xl text-center font-bold text-sm transition-all bg-red-600/40 border border-red-500/60 text-red-200';
-            }
-            box.classList.remove('hidden');
-        }
-
-        function hideFeedback() {
-            document.getElementById('feedbackBox').classList.add('hidden');
-        }
-
-        function startLevel(lvl) {
-            playSound('click');
-            currentLevel = lvl;
-            score = 0;
-            lives = 3;
-            streak = 0;
-            hintsLeft = (lvl === 3) ? 0 : 1;
-            currentQuestionIndex = 0;
-
-            // Shuffle questions
-            currentQuestionsList = [...MOLECULES].sort(() => Math.random() - 0.5);
-
-            updateStatsUI();
-            showScreen('game');
-
-            const levelBadge = document.getElementById('levelBadge');
-            if (lvl === 1) levelBadge.innerText = 'Niveau 1: Formule Matchen';
-            else if (lvl === 2) levelBadge.innerText = 'Niveau 2: Formule Bouwen';
-            else if (lvl === 3) levelBadge.innerText = 'Niveau 3: Speedrun Expert';
-
-            if (lvl === 3) {
-                speedrunTimeLeft = 45;
-                startSpeedrunTimer();
-            }
-
-            loadQuestion();
-        }
-
-        function startSpeedrunTimer() {
-            clearInterval(timerInterval);
-            const progressBar = document.getElementById('progressBar');
-            
-            timerInterval = setInterval(() => {
-                speedrunTimeLeft--;
-                const percent = Math.max(0, (speedrunTimeLeft / 45) * 100);
-                progressBar.style.width = percent + '%';
-                
-                document.getElementById('questionCounter').innerText = `Tijd: ${speedrunTimeLeft}s`;
-
-                if (speedrunTimeLeft <= 0) {
-                    clearInterval(timerInterval);
-                    finishGame();
-                }
-            }, 1000);
-        }
-
-        function loadQuestion() {
-            hideFeedback();
-            updateHintButtonUI();
-
-            if (currentLevel !== 3) {
-                const percent = ((currentQuestionIndex) / 10) * 100;
-                document.getElementById('progressBar').style.width = percent + '%';
-                document.getElementById('questionCounter').innerText = `Vraag ${currentQuestionIndex + 1} van 10`;
-            }
-
-            if (currentQuestionIndex >= 10 && currentLevel !== 3) {
-                finishGame();
-                return;
-            }
-
-            currentAnswer = currentQuestionsList[currentQuestionIndex % currentQuestionsList.length];
-
-            const display = document.getElementById('moleculeDisplay');
-            const prompt = document.getElementById('questionPrompt');
-            const desc = document.getElementById('moleculeDescription');
-
-            if (currentLevel === 1 || currentLevel === 3) {
-                document.getElementById('level1Container').classList.remove('hidden');
-                document.getElementById('level2Container').classList.add('hidden');
-
-                // Randomly show either name or formula as question
-                const showFormulaFirst = Math.random() > 0.4;
-                if (showFormulaFirst) {
-                    prompt.innerText = "Wat is de juiste molecuulnaam?";
-                    display.innerHTML = formatFormula(currentAnswer.formula);
-                } else {
-                    prompt.innerText = "Wat is de juiste chemische formule?";
-                    display.innerText = currentAnswer.name;
-                }
-                desc.innerText = currentAnswer.hint;
-
-                setupLevel1Options(showFormulaFirst);
-
-            } else if (currentLevel === 2) {
-                document.getElementById('level1Container').classList.add('hidden');
-                document.getElementById('level2Container').classList.remove('hidden');
-
-                prompt.innerText = "Bouw de juiste formule voor:";
-                display.innerText = currentAnswer.name;
-                desc.innerText = currentAnswer.hint;
-
-                setupLevel2Builder();
-            }
-        }
-
-        function setupLevel1Options(showFormulaFirst) {
-            const container = document.getElementById('level1Container');
-            const buttons = container.querySelectorAll('.option-btn');
-
-            // Pick 3 distractors
-            let distractors = MOLECULES.filter(m => m.name !== currentAnswer.name)
-                                        .sort(() => Math.random() - 0.5)
-                                        .slice(0, 3);
-
-            let options = [currentAnswer, ...distractors].sort(() => Math.random() - 0.5);
-
-            buttons.forEach((btn, idx) => {
-                btn.disabled = false;
-                btn.classList.remove('opacity-20', 'bg-emerald-600/30', 'bg-red-600/30', 'border-emerald-500', 'border-red-500');
-                const textSpan = btn.querySelector('.option-text');
-                
-                if (showFormulaFirst) {
-                    textSpan.innerText = options[idx].name;
-                } else {
-                    textSpan.innerHTML = formatFormula(options[idx].formula);
-                }
-
-                btn.dataset.correct = (options[idx].name === currentAnswer.name);
-            });
-        }
-
-        function checkAnswer(selectedIndex) {
-            const container = document.getElementById('level1Container');
-            const buttons = container.querySelectorAll('.option-btn');
-            const selectedBtn = buttons[selectedIndex];
-            const isCorrect = selectedBtn.dataset.correct === "true";
-
-            if (isCorrect) {
-                playSound('correct');
-                score += 100 + (streak * 20);
-                streak++;
-                if (currentLevel === 3) speedrunTimeLeft += 3; // Bonus time
-                showFeedback(true, "Goed zo! +100 punten");
-            } else {
-                playSound('wrong');
-                streak = 0;
-                if (currentLevel === 3) {
-                    speedrunTimeLeft = Math.max(0, speedrunTimeLeft - 5); // Penalty
-                } else {
-                    lives--;
-                }
-                showFeedback(false, `Helaas! Het juiste antwoord was: ${currentAnswer.name} (${currentAnswer.formula})`);
-            }
-
-            updateStatsUI();
-
-            setTimeout(() => {
-                if (lives <= 0 && currentLevel !== 3) {
-                    finishGame();
-                } else {
-                    currentQuestionIndex++;
-                    loadQuestion();
-                }
-            }, 1200);
-        }
-
-        function setupLevel2Builder() {
-            const list = document.getElementById('atomStepperList');
-            list.innerHTML = '';
-            userAtomBuilder = {};
-
-            // Get target elements + extra distractor elements
-            let targetAtoms = Object.keys(currentAnswer.atoms);
-            let extraElements = ['H', 'O', 'C', 'N', 'Cl', 'Na'].filter(e => !targetAtoms.includes(e));
-            let elementsToDisplay = [...targetAtoms, extraElements[0]].sort();
-
-            elementsToDisplay.forEach(elem => {
-                userAtomBuilder[elem] = 0;
-
-                const row = document.createElement('div');
-                row.className = 'flex items-center justify-between bg-slate-900/60 p-3.5 rounded-xl border border-slate-800';
-                row.innerHTML = `
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-lg bg-blue-500/20 border border-blue-500/40 text-blue-400 font-extrabold text-lg flex items-center justify-center">
-                            ${elem}
-                        </div>
-                        <span class="text-sm text-slate-300 font-semibold">${elem}</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-bold" onclick="decrementAtom('${elem}')">−</button>
-                        <span class="w-8 text-center font-extrabold text-white text-lg" id="count_${elem}">0</span>
-                        <button class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-bold" onclick="incrementAtom('${elem}')">+</button>
-                    </div>
-                `;
-                list.appendChild(row);
-            });
-        }
-
-        function incrementAtom(elem) {
-            userAtomBuilder[elem]++;
-            document.getElementById(`count_${elem}`).innerText = userAtomBuilder[elem];
-        }
-
-        function decrementAtom(elem) {
-            if (userAtomBuilder[elem] > 0) {
-                userAtomBuilder[elem]--;
-                document.getElementById(`count_${elem}`).innerText = userAtomBuilder[elem];
-            }
-        }
-
-        function checkBuilderAnswer() {
-            const isCorrect = JSON.stringify(userAtomBuilder) === JSON.stringify(currentAnswer.atoms);
-
-            if (isCorrect) {
-                playSound('correct');
-                score += 150 + (streak * 30);
-                streak++;
-                showFeedback(true, "Goed gedaan! +150 punten");
-            } else {
-                playSound('wrong');
-                streak = 0;
-                lives--;
-                let correctFormula = '';
-                for (let [elem, count] of Object.entries(currentAnswer.atoms)) {
-                    correctFormula += elem + count;
-                }
-                showFeedback(false, `Helaas! Correcte formule: ${correctFormula}`);
-            }
-
-            updateStatsUI();
-
-            setTimeout(() => {
-                if (lives <= 0) {
-                    finishGame();
-                } else {
-                    currentQuestionIndex++;
-                    loadQuestion();
-                }
-            }, 1200);
-        }
-
-        function finishGame() {
-            playSound('win');
-            
-            const isNewRecord = score > highScore;
-            if (isNewRecord) {
-                highScore = score;
-                localStorage.setItem('molecuulMasterHighScore', highScore);
-            }
-
-            document.getElementById('finalScore').innerText = score;
-            document.getElementById('isNewRecord').innerText = isNewRecord ? '🎉 JA!' : 'Nee';
-
-            if (score === 0) {
-                document.getElementById('resultTitle').innerText = 'Volgende keer beter!';
-                document.getElementById('resultSubtitle').innerText = 'Probeer het opnieuw en behaal een hoger score.';
-            } else if (isNewRecord) {
-                document.getElementById('resultTitle').innerText = 'Nieuw Record! 🏆';
-                document.getElementById('resultSubtitle').innerText = 'Je hebt jezelf overtroffen!';
-            }
-
-            showScreen('result');
-        }
-
-        function restartCurrentLevel() {
-            playSound('click');
-            startLevel(currentLevel);
-        }
-
-        function resetHighScore() {
-            if (confirm('Weet je zeker dat je je highscore wilt resetten?')) {
-                highScore = 0;
-                localStorage.removeItem('molecuulMasterHighScore');
-                updateHighScoreDisplay();
-                playSound('click');
-            }
-        }
-
-        // Initialize
-        updateHighScoreDisplay();
-    </script>
 </body>
 </html>
