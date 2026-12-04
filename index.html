@@ -1,70 +1,629 @@
-import json
-import os
-from datetime import datetime
-from flask import Flask, render_template, request
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Café Pluk Amsterdam | Authentieke Bruine Kroeg & Reserveren</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-donker: #140c07;
+            --bg-sectie: #1c110a;
+            --bg-kaart: #26170e;
+            --bg-input: #140c07;
+            --goud: #e09f45;
+            --goud-licht: #f2be72;
+            --goud-hover: #c9862c;
+            --tekst-licht: #f7ede2;
+            --tekst-zacht: #cbb8a2;
+            --rand: #4f321e;
+            --schaduw: 0 20px 40px rgba(0, 0, 0, 0.6);
+        }
 
-app = Flask(__name__)
-BESTAND = "reserveringen.json"
-MAX_PLEKKEN = 30
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            scroll-behavior: smooth;
+        }
 
-def laad_reserveringen():
-    if not os.path.exists(BESTAND):
-        return []
-    with open(BESTAND, "r", encoding="utf-8") as f:
-        return json.load(f)
+        body {
+            background-color: var(--bg-donker);
+            color: var(--tekst-licht);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            line-height: 1.65;
+            overflow-x: hidden;
+        }
 
-def sla_reserveringen_op(lijst):
-    with open(BESTAND, "w", encoding="utf-8") as f:
-        json.dump(lijst, f, indent=4)
+        h1, h2, h3, .logo {
+            font-family: 'Playfair Display', serif;
+        }
 
-@app.route("/", methods=["GET", "POST"])
-def index():
-    melding = ""
-    succes = False
-    reserveringen = laad_reserveringen()
+        /* Navigatie */
+        nav {
+            background-color: rgba(20, 12, 7, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--rand);
+            padding: 16px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
 
-    if request.method == "POST":
-        naam = request.form.get("naam", "").strip()
-        dag = request.form.get("dag", "").strip()
-        uur = request.form.get("uur", "").strip()
-        datum_tijd = request.form.get("datum_tijd", "").strip() or f"{dag}T{uur}"
+        .logo {
+            font-size: 1.65rem;
+            font-weight: 700;
+            color: var(--goud);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: 0.5px;
+        }
 
-        try:
-            personen = int(request.form.get("personen", 0))
-        except ValueError:
-            personen = 0
+        .nav-links {
+            display: flex;
+            gap: 28px;
+            align-items: center;
+        }
 
-        # Controleer of het gekozen moment in het verleden ligt
-        datum_in_verleden = False
-        try:
-            gekozen_moment = datetime.strptime(datum_tijd, "%Y-%m-%dT%H:%M")
-            if gekozen_moment < datetime.now():
-                datum_in_verleden = True
-        except ValueError:
-            datum_in_verleden = True
+        .nav-links a {
+            color: var(--tekst-licht);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
 
-        bezette_plekken = sum(r["personen"] for r in reserveringen if r["datum_tijd"] == datum_tijd)
+        .nav-links a:hover {
+            color: var(--goud);
+        }
 
-        if not naam or not datum_tijd or personen < 1:
-            melding = "Vul je naam, een dag, een uur en het aantal personen in."
-        elif datum_in_verleden:
-            melding = "Je kunt geen tafel reserveren op een datum of uur in het verleden."
-        elif bezette_plekken + personen > MAX_PLEKKEN:
-            vrije_plekken = MAX_PLEKKEN - bezette_plekken
-            melding = f"Helaas, er zijn op dit tijdstip nog maar {vrije_plekken} plekken vrij."
-        else:
-            nieuwe_reservering = {
-                "naam": naam,
-                "datum_tijd": datum_tijd,
-                "personen": personen
+        .btn-nav {
+            background: linear-gradient(135deg, var(--goud), var(--goud-hover));
+            color: #140c07 !important;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 700 !important;
+            box-shadow: 0 4px 15px rgba(224, 159, 69, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s !important;
+        }
+
+        .btn-nav:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(224, 159, 69, 0.45);
+        }
+
+        /* Hero / Landingssectie */
+        .hero {
+            background: radial-gradient(circle at center, rgba(38, 23, 14, 0.45) 0%, rgba(20, 12, 7, 0.96) 100%),
+                        url('https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+            padding: 120px 20px 110px 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--rand);
+        }
+
+        .badge {
+            display: inline-block;
+            background-color: rgba(224, 159, 69, 0.15);
+            border: 1px solid var(--goud);
+            color: var(--goud-licht);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 5vw, 4.2rem);
+            color: var(--tekst-licht);
+            margin-bottom: 18px;
+            line-height: 1.15;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.85);
+        }
+
+        .hero h1 span {
+            color: var(--goud);
+            font-style: italic;
+        }
+
+        .hero p {
+            font-size: 1.15rem;
+            max-width: 640px;
+            margin: 0 auto 36px auto;
+            color: var(--tekst-zacht);
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-hero {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--goud), var(--goud-hover));
+            color: #140c07;
+            padding: 15px 34px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            text-decoration: none;
+            border-radius: 8px;
+            box-shadow: 0 8px 25px rgba(224, 159, 69, 0.35);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-hero:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(224, 159, 69, 0.5);
+        }
+
+        .btn-secundair {
+            display: inline-block;
+            background-color: rgba(38, 23, 14, 0.8);
+            border: 1px solid var(--rand);
+            color: var(--tekst-licht);
+            padding: 15px 30px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        .btn-secundair:hover {
+            border-color: var(--goud);
+            background-color: var(--bg-kaart);
+        }
+
+        /* Algemene container */
+        .container {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 80px 20px;
+        }
+
+        .sectie-kop {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .sectie-kop h2 {
+            color: var(--goud);
+            font-size: clamp(1.9rem, 3.5vw, 2.6rem);
+            margin-bottom: 12px;
+        }
+
+        .sectie-kop p {
+            color: var(--tekst-zacht);
+            max-width: 580px;
+            margin: 0 auto;
+        }
+
+        /* Sfeer & Kaart Highlights */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 28px;
+        }
+
+        .sfeer-kaart {
+            background: linear-gradient(180deg, var(--bg-kaart) 0%, #1d110a 100%);
+            border: 1px solid var(--rand);
+            border-radius: 14px;
+            padding: 32px 26px;
+            transition: transform 0.25s, border-color 0.25s;
+        }
+
+        .sfeer-kaart:hover {
+            transform: translateY(-5px);
+            border-color: var(--goud);
+        }
+
+        .icoon-cirkel {
+            width: 52px;
+            height: 52px;
+            background-color: rgba(224, 159, 69, 0.15);
+            border: 1px solid rgba(224, 159, 69, 0.4);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 18px;
+        }
+
+        .sfeer-kaart h3 {
+            color: var(--tekst-licht);
+            margin-bottom: 10px;
+            font-size: 1.35rem;
+        }
+
+        .sfeer-kaart p {
+            color: var(--tekst-zacht);
+            font-size: 0.95rem;
+        }
+
+        /* Reserveringssectie */
+        .reserveren-sectie {
+            background-color: var(--bg-sectie);
+            border-top: 1px solid var(--rand);
+            border-bottom: 1px solid var(--rand);
+        }
+
+        .reserveren-wrapper {
+            background-color: var(--bg-kaart);
+            border: 1px solid var(--rand);
+            border-radius: 16px;
+            padding: 42px;
+            max-width: 640px;
+            margin: 0 auto;
+            box-shadow: var(--schaduw);
+        }
+
+        .capaciteit-pill {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background-color: rgba(20, 12, 7, 0.7);
+            border: 1px solid var(--rand);
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: var(--goud-licht);
+            margin-bottom: 26px;
+        }
+
+        .form-rij {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 560px) {
+            .form-rij {
+                grid-template-columns: 1fr;
             }
-            reserveringen.append(nieuwe_reservering)
-            sla_reserveringen_op(reserveringen)
-            succes = True
-            vrije_plekken = MAX_PLEKKEN - (bezette_plekken + personen)
-            melding = f"Gelukt {naam}! Tafel voor {personen} personen gereserveerd op {dag} om {uur} uur (nog {vrije_plekken} plekken vrij)."
+            .nav-links a:not(.btn-nav) {
+                display: none;
+            }
+            .reserveren-wrapper {
+                padding: 26px 20px;
+            }
+        }
 
-    return render_template("index.html", melding=melding, succes=succes, reserveringen=reserveringen)
+        .form-groep {
+            margin-bottom: 20px;
+        }
 
-if __name__ == "__main__":
-    app.run(debug=True)
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--tekst-licht);
+            font-weight: 600;
+            font-size: 0.92rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 13px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--rand);
+            background-color: var(--bg-input);
+            color: var(--tekst-licht);
+            font-family: inherit;
+            font-size: 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            color-scheme: dark;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--goud);
+            box-shadow: 0 0 0 3px rgba(224, 159, 69, 0.2);
+        }
+
+        button.btn-submit {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--goud), var(--goud-hover));
+            color: #140c07;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.08rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            margin-top: 6px;
+            box-shadow: 0 6px 20px rgba(224, 159, 69, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button.btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(224, 159, 69, 0.45);
+        }
+
+        /* Meldingen (zowel via Flask backend als directe feedback) */
+        .melding-goed {
+            background-color: rgba(36, 89, 51, 0.35);
+            border: 1px solid #48b868;
+            color: #d7f7e0;
+            padding: 15px 18px;
+            border-radius: 8px;
+            margin-bottom: 22px;
+            font-weight: 500;
+        }
+
+        .melding-fout {
+            background-color: rgba(135, 34, 34, 0.35);
+            border: 1px solid #e05252;
+            color: #fce4e4;
+            padding: 15px 18px;
+            border-radius: 8px;
+            margin-bottom: 22px;
+            font-weight: 500;
+        }
+
+        .verborgen {
+            display: none;
+        }
+
+        /* Info & Footer */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 24px;
+            text-align: center;
+        }
+
+        .info-item h4 {
+            color: var(--goud);
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            margin-bottom: 6px;
+        }
+
+        .info-item p {
+            color: var(--tekst-zacht);
+            font-size: 0.95rem;
+        }
+
+        footer {
+            background-color: #0d0704;
+            border-top: 1px solid var(--rand);
+            text-align: center;
+            padding: 24px;
+            font-size: 0.88rem;
+            color: #8c7a6b;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigatiebalk -->
+    <nav>
+        <a href="#" class="logo">🍺 Café Pluk</a>
+        <div class="nav-links">
+            <a href="#over-ons">Over Pluk</a>
+            <a href="#kaart">Op de tap</a>
+            <a href="#locatie">Openingstijden</a>
+            <a href="#reserveren" class="btn-nav">Tafel reserveren</a>
+        </div>
+    </nav>
+
+    <!-- Landingspagina Hero -->
+    <header class="hero">
+        <div class="badge">Sinds 1984 • Prinsengracht Amsterdam</div>
+        <h1>Welkom bij <span>Café Pluk</span></h1>
+        <p>Dé authentieke Amsterdamse bruine kroeg waar het bier koud staat, de bitterballen gloeiendheet zijn en elke avond eindigt met een goed verhaal.</p>
+        <div class="hero-buttons">
+            <a href="#reserveren" class="btn-hero">Reserveer direct je tafel</a>
+            <a href="#over-ons" class="btn-secundair">Ontdek onze kroeg</a>
+        </div>
+    </header>
+
+    <!-- Over ons & Sfeer -->
+    <section id="over-ons" class="container">
+        <div class="sectie-kop">
+            <h2>De echte Amsterdamse kroegsfeer</h2>
+            <p>Of je nu langskomt voor een snelle vrijdagmiddagborrel of een hele avond met vrienden: bij Pluk schuif je altijd gezellig aan.</p>
+        </div>
+
+        <div id="kaart" class="grid-3">
+            <div class="sfeer-kaart">
+                <div class="icoon-cirkel">🍻</div>
+                <h3>12 Bieren van de tap</h3>
+                <p>Van een strak getapt Amsterdams pilsje tot kruidige tripels en seizoensbieren van lokale brouwerijen.</p>
+            </div>
+            <div class="sfeer-kaart">
+                <div class="icoon-cirkel">🧀</div>
+                <h3>Borrelplanken & Classics</h3>
+                <p>Ambachtelijke rundvleesbitterballen, oude Amsterdamse kaas met mosterd en onze rijkgevulde Pluk-plank.</p>
+            </div>
+            <div class="sfeer-kaart">
+                <div class="icoon-cirkel">🕯️</div>
+                <h3>Warm & Ongedwongen</h3>
+                <p>Donker eikenhout, Perzische tapijtjes op tafel en fijne muziek op de achtergrond. Precies zoals een kroeg hoort te zijn.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reserveringsformulier -->
+    <section id="reserveren" class="reserveren-sectie">
+        <div class="container">
+            <div class="sectie-kop">
+                <h2>Reserveer een tafel</h2>
+                <p>Kies makkelijk je dag en het gewenste tijdstip. Je ziet meteen of er nog plek vrij is.</p>
+            </div>
+
+            <div class="reserveren-wrapper">
+                <div class="capaciteit-pill">
+                    <span>🪑</span>
+                    <span id="vrije-plekken-tekst">Capaciteit per tijdstip: maximaal 30 plekken beschikbaar</span>
+                </div>
+
+                <!-- Melding vanuit Python Flask backend (als Flask draait) -->
+                {% if melding %}
+                    <div class="{{ 'melding-goed' if succes else 'melding-fout' }}">
+                        {{ melding }}
+                    </div>
+                {% endif %}
+
+                <!-- Directe melding als formulier in losse preview zonder server wordt getest -->
+                <div id="lokale-melding" class="verborgen"></div>
+
+                <form id="reserveringsForm" method="POST" action="/#reserveren">
+                    <div class="form-groep">
+                        <label for="naam">Je naam</label>
+                        <input type="text" id="naam" name="naam" placeholder="Bijv. Sanne de Vries" required>
+                    </div>
+
+                    <div class="form-rij">
+                        <div class="form-groep">
+                            <label for="dag">Kies een dag</label>
+                            <input type="date" id="dag" name="dag" required>
+                        </div>
+
+                        <div class="form-groep">
+                            <label for="uur">Kies een tijdstip (uur)</label>
+                            <select id="uur" name="uur" required>
+                                <option value="" disabled selected>Kies een uur...</option>
+                                <option value="15:00">15:00 uur (Middagborrel)</option>
+                                <option value="16:00">16:00 uur</option>
+                                <option value="17:00">17:00 uur (Vrijmibo)</option>
+                                <option value="18:00">18:00 uur</option>
+                                <option value="19:00">19:00 uur (Avond)</option>
+                                <option value="20:00">20:00 uur</option>
+                                <option value="21:00">21:00 uur</option>
+                                <option value="22:00">22:00 uur</option>
+                                <option value="23:00">23:00 uur (Laat)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-groep">
+                        <label for="personen">Aantal personen</label>
+                        <select id="personen" name="personen" required>
+                            <option value="1">1 persoon</option>
+                            <option value="2" selected>2 personen</option>
+                            <option value="3">3 personen</option>
+                            <option value="4">4 personen</option>
+                            <option value="5">5 personen</option>
+                            <option value="6">6 personen</option>
+                            <option value="8">8 personen (Grote tafel)</option>
+                            <option value="10">10 personen (Groep)</option>
+                        </select>
+                    </div>
+
+                    <!-- Gecombineerd veld zodat ook bestaande backend code direct blijft werken -->
+                    <input type="hidden" id="datum_tijd" name="datum_tijd">
+
+                    <button type="submit" class="btn-submit">Bevestig reservering</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Locatie & Openingstijden -->
+    <section id="locatie" class="container">
+        <div class="info-grid">
+            <div class="info-item">
+                <h4>📍 Adres</h4>
+                <p>Prinsengracht 142<br>1016 HA Amsterdam</p>
+            </div>
+            <div class="info-item">
+                <h4>🕒 Openingstijden</h4>
+                <p>Di t/m Do: 15:00 – 01:00<br>Vr t/m Zo: 15:00 – 03:00</p>
+            </div>
+            <div class="info-item">
+                <h4>📞 Contact</h4>
+                <p>020 - 555 0142<br>welkom@cafepluk.nl</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        &copy; 2026 Café Pluk Amsterdam — Alle rechten voorbehouden
+    </footer>
+
+    <script>
+        // 1. Blokkeer datums in het verleden in de datumkiezer en zet standaard op vandaag
+        const dagInput = document.getElementById('dag');
+        const uurSelect = document.getElementById('uur');
+        const datumTijdHidden = document.getElementById('datum_tijd');
+        const form = document.getElementById('reserveringsForm');
+        const lokaleMelding = document.getElementById('lokale-melding');
+
+        const vandaag = new Date().toISOString().split('T')[0];
+        dagInput.setAttribute('min', vandaag);
+        dagInput.value = vandaag;
+
+        // Combineer dag + uur netjes naar YYYY-MM-DDTHH:MM voor de backend
+        function werkDatumTijdBij() {
+            if (dagInput.value && uurSelect.value) {
+                datumTijdHidden.value = dagInput.value + 'T' + uurSelect.value;
+            }
+        }
+
+        dagInput.addEventListener('change', werkDatumTijdBij);
+        uurSelect.addEventListener('change', werkDatumTijdBij);
+
+        // 2. Voorkom vastlopen als de pagina zonder Python-server (als los HTML-bestand) wordt geopend
+        form.addEventListener('submit', function(e) {
+            werkDatumTijdBij();
+
+            const draaitZonderServer = window.location.protocol === 'file:' ||
+                                        window.location.hostname.includes('usercontent') ||
+                                        window.location.hostname === '';
+
+            if (draaitZonderServer) {
+                e.preventDefault(); // Voorkom vastlopen op een niet-bestaande POST-route!
+
+                const naam = document.getElementById('naam').value.trim();
+                const dag = dagInput.value;
+                const uur = uurSelect.value;
+                const personen = parseInt(document.getElementById('personen').value, 10);
+
+                // Controleer of tijdstip vandaag al voorbij is
+                const gekozenMoment = new Date(dag + 'T' + uur);
+                const nu = new Date();
+
+                lokaleMelding.classList.remove('verborgen', 'melding-goed', 'melding-fout');
+
+                if (gekozenMoment < nu) {
+                    lokaleMelding.classList.add('melding-fout');
+                    lokaleMelding.textContent = 'Je kunt geen tafel reserveren op een tijdstip dat vandaag al voorbij is.';
+                    return;
+                }
+
+                // Bewaar tijdelijk in browsergeheugen om capaciteit van 30 plekken ook in preview te testen
+                const sleutel = 'pluk_' + dag + '_' + uur;
+                const alBezet = parseInt(localStorage.getItem(sleutel) || '0', 10);
+
+                if (alBezet + personen > 30) {
+                    const vrij = 30 - alBezet;
+                    lokaleMelding.classList.add('melding-fout');
+                    lokaleMelding.textContent = `Helaas, er zijn op ${dag} om ${uur} uur nog maar ${vrij} plekken vrij.`;
+                } else {
+                    localStorage.setItem(sleutel, alBezet + personen);
+                    const nieuweVrij = 30 - (alBezet + personen);
+                    lokaleMelding.classList.add('melding-goed');
+                    lokaleMelding.textContent = `Gelukt ${naam}! Tafel voor ${personen} personen gereserveerd op ${dag} om ${uur} uur. (Nog ${nieuweVrij} plekken vrij op dit tijdstip).`;
+                    document.getElementById('vrije-plekken-tekst').textContent = `Beschikbaar op ${dag} om ${uur} uur: nog ${nieuweVrij} van de 30 plekken vrij`;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
