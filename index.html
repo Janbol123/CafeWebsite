@@ -1,344 +1,70 @@
-<!DOCTYPE html>
-<html lang="nl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Café Pluk Amsterdam | Gezellige Bruine Kroeg & Reserveren</title>
-    <style>
-        :root {
-            --bg-donker: #1e130c;
-            --bg-kaart: #2e1d13;
-            --bg-accent: #3d271a;
-            --goud: #d49649;
-            --goud-hover: #b87d35;
-            --tekst-licht: #f5e6d3;
-            --tekst-zacht: #cbb8a2;
-            --rand: #6e472b;
-        }
+import json
+import os
+from datetime import datetime
+from flask import Flask, render_template, request
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            scroll-behavior: smooth;
-        }
+app = Flask(__name__)
+BESTAND = "reserveringen.json"
+MAX_PLEKKEN = 30
 
-        body {
-            background-color: var(--bg-donker);
-            color: var(--tekst-licht);
-            font-family: 'Georgia', serif;
-            line-height: 1.6;
-        }
+def laad_reserveringen():
+    if not os.path.exists(BESTAND):
+        return []
+    with open(BESTAND, "r", encoding="utf-8") as f:
+        return json.load(f)
 
-        /* Navigatie */
-        nav {
-            background-color: rgba(30, 19, 12, 0.95);
-            border-bottom: 1px solid var(--rand);
-            padding: 15px 30px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
+def sla_reserveringen_op(lijst):
+    with open(BESTAND, "w", encoding="utf-8") as f:
+        json.dump(lijst, f, indent=4)
 
-        .logo {
-            font-size: 1.5rem;
-            font-weight: bold;
-            color: var(--goud);
-            text-decoration: none;
-            letter-spacing: 1px;
-        }
+@app.route("/", methods=["GET", "POST"])
+def index():
+    melding = ""
+    succes = False
+    reserveringen = laad_reserveringen()
 
-        .nav-links {
-            display: flex;
-            gap: 20px;
-            align-items: center;
-        }
+    if request.method == "POST":
+        naam = request.form.get("naam", "").strip()
+        dag = request.form.get("dag", "").strip()
+        uur = request.form.get("uur", "").strip()
+        datum_tijd = request.form.get("datum_tijd", "").strip() or f"{dag}T{uur}"
 
-        .nav-links a {
-            color: var(--tekst-licht);
-            text-decoration: none;
-            font-size: 0.95rem;
-            transition: color 0.2s;
-        }
+        try:
+            personen = int(request.form.get("personen", 0))
+        except ValueError:
+            personen = 0
 
-        .nav-links a:hover {
-            color: var(--goud);
-        }
+        # Controleer of het gekozen moment in het verleden ligt
+        datum_in_verleden = False
+        try:
+            gekozen_moment = datetime.strptime(datum_tijd, "%Y-%m-%dT%H:%M")
+            if gekozen_moment < datetime.now():
+                datum_in_verleden = True
+        except ValueError:
+            datum_in_verleden = True
 
-        .btn-nav {
-            background-color: var(--goud);
-            color: #1e130c !important;
-            padding: 8px 16px;
-            border-radius: 5px;
-            font-weight: bold;
-        }
+        bezette_plekken = sum(r["personen"] for r in reserveringen if r["datum_tijd"] == datum_tijd)
 
-        .btn-nav:hover {
-            background-color: var(--goud-hover);
-        }
+        if not naam or not datum_tijd or personen < 1:
+            melding = "Vul je naam, een dag, een uur en het aantal personen in."
+        elif datum_in_verleden:
+            melding = "Je kunt geen tafel reserveren op een datum of uur in het verleden."
+        elif bezette_plekken + personen > MAX_PLEKKEN:
+            vrije_plekken = MAX_PLEKKEN - bezette_plekken
+            melding = f"Helaas, er zijn op dit tijdstip nog maar {vrije_plekken} plekken vrij."
+        else:
+            nieuwe_reservering = {
+                "naam": naam,
+                "datum_tijd": datum_tijd,
+                "personen": personen
+            }
+            reserveringen.append(nieuwe_reservering)
+            sla_reserveringen_op(reserveringen)
+            succes = True
+            vrije_plekken = MAX_PLEKKEN - (bezette_plekken + personen)
+            melding = f"Gelukt {naam}! Tafel voor {personen} personen gereserveerd op {dag} om {uur} uur (nog {vrije_plekken} plekken vrij)."
 
-        /* Hero / Landingssectie */
-        .hero {
-            background: linear-gradient(rgba(22, 13, 8, 0.75), rgba(30, 19, 12, 0.95)),
-                        url('https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat;
-            padding: 100px 20px;
-            text-align: center;
-            border-bottom: 2px solid var(--rand);
-        }
+    return render_template("index.html", melding=melding, succes=succes, reserveringen=reserveringen)
 
-        .hero h1 {
-            font-size: 3rem;
-            color: var(--goud);
-            margin-bottom: 15px;
-            text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.8);
-        }
-
-        .hero p {
-            font-size: 1.2rem;
-            max-width: 650px;
-            margin: 0 auto 30px auto;
-            color: var(--tekst-licht);
-        }
-
-        .btn-hero {
-            display: inline-block;
-            background-color: var(--goud);
-            color: #1e130c;
-            padding: 14px 30px;
-            font-size: 1.1rem;
-            font-weight: bold;
-            text-decoration: none;
-            border-radius: 6px;
-            transition: background-color 0.2s, transform 0.2s;
-        }
-
-        .btn-hero:hover {
-            background-color: var(--goud-hover);
-            transform: translateY(-2px);
-        }
-
-        /* Algemene container */
-        .container {
-            max-width: 1000px;
-            margin: 0 auto;
-            padding: 60px 20px;
-        }
-
-        h2 {
-            color: var(--goud);
-            font-size: 2rem;
-            margin-bottom: 20px;
-            text-align: center;
-        }
-
-        /* Sfeer & Kaart Highlights */
-        .grid-3 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 25px;
-            margin-top: 30px;
-        }
-
-        .sfeer-kaart {
-            background-color: var(--bg-kaart);
-            border: 1px solid var(--rand);
-            border-radius: 10px;
-            padding: 25px;
-            text-align: center;
-        }
-
-        .sfeer-kaart h3 {
-            color: var(--goud);
-            margin-bottom: 10px;
-            font-size: 1.3rem;
-        }
-
-        .sfeer-kaart p {
-            color: var(--tekst-zacht);
-            font-size: 0.95rem;
-        }
-
-        /* Reserveringssectie */
-        .reserveren-wrapper {
-            background-color: var(--bg-kaart);
-            border: 2px solid var(--rand);
-            border-radius: 12px;
-            padding: 35px;
-            max-width: 600px;
-            margin: 0 auto;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-        }
-
-        .reserveren-wrapper p.subtekst {
-            text-align: center;
-            color: var(--tekst-zacht);
-            margin-bottom: 25px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 6px;
-            color: var(--tekst-licht);
-            font-weight: bold;
-            font-size: 0.95rem;
-        }
-
-        input {
-            width: 100%;
-            padding: 12px;
-            margin-bottom: 18px;
-            border-radius: 6px;
-            border: 1px solid var(--rand);
-            background-color: var(--bg-donker);
-            color: var(--tekst-licht);
-            font-family: inherit;
-            font-size: 1rem;
-        }
-
-        input:focus {
-            outline: none;
-            border-color: var(--goud);
-        }
-
-        button.btn-submit {
-            width: 100%;
-            padding: 14px;
-            background-color: var(--goud);
-            color: #1e130c;
-            border: none;
-            border-radius: 6px;
-            font-size: 1.1rem;
-            font-weight: bold;
-            font-family: inherit;
-            cursor: pointer;
-            transition: background-color 0.2s;
-        }
-
-        button.btn-submit:hover {
-            background-color: var(--goud-hover);
-        }
-
-        /* Meldingen vanuit Flask backend */
-        .melding-goed {
-            background-color: #245933;
-            border: 1px solid #3fa35b;
-            color: #e8f8ed;
-            padding: 14px;
-            border-radius: 6px;
-            margin-bottom: 20px;
-            text-align: center;
-        }
-
-        .melding-fout {
-            background-color: #782020;
-            border: 1px solid #c93b3b;
-            color: #fce8e8;
-            padding: 14px;
-            border-radius: 6px;
-            margin-bottom: 20px;
-            text-align: center;
-        }
-
-        /* Info & Footer */
-        .info-balk {
-            background-color: var(--bg-accent);
-            border-top: 1px solid var(--rand);
-            padding: 40px 20px;
-            text-align: center;
-            color: var(--tekst-zacht);
-        }
-
-        .info-balk h3 {
-            color: var(--goud);
-            margin-bottom: 10px;
-        }
-
-        footer {
-            background-color: #140c07;
-            text-align: center;
-            padding: 18px;
-            font-size: 0.85rem;
-            color: #8c7a6b;
-        }
-    </style>
-</head>
-<body>
-
-    <!-- Navigatiebalk -->
-    <nav>
-        <a href="#" class="logo">🍺 Café Pluk</a>
-        <div class="nav-links">
-            <a href="#over-ons">Over Pluk</a>
-            <a href="#kaart">Op de tap & kaart</a>
-            <a href="#reserveren" class="btn-nav">Tafel reserveren</a>
-        </div>
-    </nav>
-
-    <!-- Landingspagina Hero -->
-    <header class="hero">
-        <h1>Welkom bij Café Pluk</h1>
-        <p>Dé gezelligste bruine kroeg van Amsterdam. Kom langs voor een vers getapt biertje, warme bitterballen en een avond vol goede verhalen aan de bar.</p>
-        <a href="#reserveren" class="btn-hero">Reserveer direct je tafel</a>
-    </header>
-
-    <!-- Over ons & Sfeer -->
-    <section id="over-ons" class="container">
-        <h2>De echte Amsterdamse kroegsfeer</h2>
-        <div id="kaart" class="grid-3">
-            <div class="sfeer-kaart">
-                <h3>🍻 Speciaalbier van de tap</h3>
-                <p>Van een fris Amsterdams pilsje tot kruidige seizoensbieren van lokale brouwerijen, altijd op perfecte temperatuur getapt.</p>
-            </div>
-            <div class="sfeer-kaart">
-                <h3>🧀 Borrelhappen & Classics</h3>
-                <p>Ouderwetse kaasstengels, ambachtelijke bitterballen en onze beroemde borrelplank voor bij de vrijdagmiddagborrel.</p>
-            </div>
-            <div class="sfeer-kaart">
-                <h3>🕯️ Warm & Ongedwongen</h3>
-                <p>Donker hout, kaarslicht en goede muziek. Of je nu met z'n tweeën komt of met een groep vrienden: bij Pluk voel je je thuis.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Reserveringsformulier (gekoppeld aan app.py backend) -->
-    <section id="reserveren" class="container">
-        <div class="reserveren-wrapper">
-            <h2>Reserveer een tafel</h2>
-            <p class="subtekst">We hebben 30 plekken per tijdstip. Vul je gegevens in en zie direct of er nog plek vrij is.</p>
-
-            {% if melding %}
-                <div class="{{ 'melding-goed' if succes else 'melding-fout' }}">
-                    {{ melding }}
-                </div>
-            {% endif %}
-
-            <form method="POST" action="/#reserveren">
-                <label for="naam">Je naam</label>
-                <input type="text" id="naam" name="naam" placeholder="Bijv. Sanne" required>
-
-                <label for="datum_tijd">Datum en tijd</label>
-                <input type="datetime-local" id="datum_tijd" name="datum_tijd" required>
-
-                <label for="personen">Aantal personen</label>
-                <input type="number" id="personen" name="personen" min="1" max="30" value="2" required>
-
-                <button type="submit" class="btn-submit">Bevestig reservering</button>
-            </form>
-        </div>
-    </section>
-
-    <!-- Locatie & Openingstijden -->
-    <section class="info-balk">
-        <h3>Kom gezellig langs in Amsterdam</h3>
-        <p>📍 Prinsengracht 142, Amsterdam &nbsp;|&nbsp; 🕒 Di t/m Zo geopend vanaf 15:00 uur</p>
-    </section>
-
-    <footer>
-        &copy; 2026 Café Pluk Amsterdam — Gemaakt voor SE 2 Informatica
-    </footer>
-
-</body>
-</html>
+if __name__ == "__main__":
+    app.run(debug=True)
