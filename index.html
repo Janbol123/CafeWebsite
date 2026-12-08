@@ -354,7 +354,13 @@
             box-shadow: 0 10px 25px rgba(224, 159, 69, 0.45);
         }
 
-        /* Meldingen (zowel via Flask backend als directe feedback) */
+        button.btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Meldingen */
         .melding-goed {
             background-color: rgba(36, 89, 51, 0.35);
             border: 1px solid #48b868;
@@ -464,7 +470,7 @@
         <div class="container">
             <div class="sectie-kop">
                 <h2>Reserveer een tafel</h2>
-                <p>Kies makkelijk je dag en het gewenste tijdstip. Je ziet meteen of er nog plek vrij is.</p>
+                <p>Kies makkelijk je datum en het gewenste uur. Je reservering komt direct in onze gezamenlijke planning.</p>
             </div>
 
             <div class="reserveren-wrapper">
@@ -473,17 +479,10 @@
                     <span id="vrije-plekken-tekst">Capaciteit per tijdstip: maximaal 30 plekken beschikbaar</span>
                 </div>
 
-                <!-- Melding vanuit Python Flask backend (als Flask draait) -->
-                {% if melding %}
-                    <div class="{{ 'melding-goed' if succes else 'melding-fout' }}">
-                        {{ melding }}
-                    </div>
-                {% endif %}
+                <!-- Melding na versturen -->
+                <div id="melding-box" class="verborgen"></div>
 
-                <!-- Directe melding als formulier in losse preview zonder server wordt getest -->
-                <div id="lokale-melding" class="verborgen"></div>
-
-                <form id="reserveringsForm" method="POST" action="/#reserveren">
+                <form id="reserveringsForm">
                     <div class="form-groep">
                         <label for="naam">Je naam</label>
                         <input type="text" id="naam" name="naam" placeholder="Bijv. Sanne de Vries" required>
@@ -491,8 +490,8 @@
 
                     <div class="form-rij">
                         <div class="form-groep">
-                            <label for="dag">Kies een dag</label>
-                            <input type="date" id="dag" name="dag" required>
+                            <label for="datum">Kies een datum</label>
+                            <input type="date" id="datum" name="datum" required>
                         </div>
 
                         <div class="form-groep">
@@ -513,8 +512,8 @@
                     </div>
 
                     <div class="form-groep">
-                        <label for="personen">Aantal personen</label>
-                        <select id="personen" name="personen" required>
+                        <label for="persoon">Aantal personen</label>
+                        <select id="persoon" name="persoon" required>
                             <option value="1">1 persoon</option>
                             <option value="2" selected>2 personen</option>
                             <option value="3">3 personen</option>
@@ -526,10 +525,7 @@
                         </select>
                     </div>
 
-                    <!-- Gecombineerd veld zodat ook bestaande backend code direct blijft werken -->
-                    <input type="hidden" id="datum_tijd" name="datum_tijd">
-
-                    <button type="submit" class="btn-submit">Bevestig reservering</button>
+                    <button type="submit" id="submitBtn" class="btn-submit">Bevestig reservering</button>
                 </form>
             </div>
         </div>
@@ -558,70 +554,81 @@
     </footer>
 
     <script>
-        // 1. Blokkeer datums in het verleden in de datumkiezer en zet standaard op vandaag
-        const dagInput = document.getElementById('dag');
+        // Jullie gekoppelde Google Apps Script Web-app URL
+        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz6Z__TNNr7rYduWQJ0qrjDaAdExQ9oxwfwDwIQpp1GYOisv53vGTlahwUHwFUoC8MX/exec";
+
+        const datumInput = document.getElementById('datum');
         const uurSelect = document.getElementById('uur');
-        const datumTijdHidden = document.getElementById('datum_tijd');
         const form = document.getElementById('reserveringsForm');
-        const lokaleMelding = document.getElementById('lokale-melding');
+        const meldingBox = document.getElementById('melding-box');
+        const submitBtn = document.getElementById('submitBtn');
 
+        // 1. Blokkeer datums in het verleden en zet standaard op vandaag
         const vandaag = new Date().toISOString().split('T')[0];
-        dagInput.setAttribute('min', vandaag);
-        dagInput.value = vandaag;
+        datumInput.setAttribute('min', vandaag);
+        datumInput.value = vandaag;
 
-        // Combineer dag + uur netjes naar YYYY-MM-DDTHH:MM voor de backend
-        function werkDatumTijdBij() {
-            if (dagInput.value && uurSelect.value) {
-                datumTijdHidden.value = dagInput.value + 'T' + uurSelect.value;
-            }
+        // Bepaal automatisch de Nederlandse weekdag bij de gekozen datum
+        function haalWeekdagOp(datumTekst) {
+            const dagen = ['Zondag', 'Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag'];
+            const d = new Date(datumTekst + 'T12:00:00');
+            return dagen[d.getDay()];
         }
 
-        dagInput.addEventListener('change', werkDatumTijdBij);
-        uurSelect.addEventListener('change', werkDatumTijdBij);
+        // 2. Verstuur reservering naar Google Sheets via Code.gs
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
 
-        // 2. Voorkom vastlopen als de pagina zonder Python-server (als los HTML-bestand) wordt geopend
-        form.addEventListener('submit', function(e) {
-            werkDatumTijdBij();
+            const naam = document.getElementById('naam').value.trim();
+            const datum = datumInput.value;
+            const dag = haalWeekdagOp(datum);
+            const uur = uurSelect.value;
+            const persoon = parseInt(document.getElementById('persoon').value, 10);
 
-            const draaitZonderServer = window.location.protocol === 'file:' ||
-                                        window.location.hostname.includes('usercontent') ||
-                                        window.location.hostname === '';
+            meldingBox.classList.remove('verborgen', 'melding-goed', 'melding-fout');
 
-            if (draaitZonderServer) {
-                e.preventDefault(); // Voorkom vastlopen op een niet-bestaande POST-route!
+            // Controleer of tijdstip vandaag al voorbij is
+            const gekozenMoment = new Date(datum + 'T' + uur);
+            if (gekozenMoment < new Date()) {
+                meldingBox.classList.add('melding-fout');
+                meldingBox.textContent = 'Je kunt geen tafel reserveren op een tijdstip dat vandaag al voorbij is.';
+                return;
+            }
 
-                const naam = document.getElementById('naam').value.trim();
-                const dag = dagInput.value;
-                const uur = uurSelect.value;
-                const personen = parseInt(document.getElementById('personen').value, 10);
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Bezig met opslaan...';
 
-                // Controleer of tijdstip vandaag al voorbij is
-                const gekozenMoment = new Date(dag + 'T' + uur);
-                const nu = new Date();
+            try {
+                const response = await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        naam: naam,
+                        dag: dag,
+                        uur: uur,
+                        datum: datum,
+                        persoon: persoon
+                    })
+                });
 
-                lokaleMelding.classList.remove('verborgen', 'melding-goed', 'melding-fout');
+                const resultaat = await response.json();
 
-                if (gekozenMoment < nu) {
-                    lokaleMelding.classList.add('melding-fout');
-                    lokaleMelding.textContent = 'Je kunt geen tafel reserveren op een tijdstip dat vandaag al voorbij is.';
-                    return;
-                }
-
-                // Bewaar tijdelijk in browsergeheugen om capaciteit van 30 plekken ook in preview te testen
-                const sleutel = 'pluk_' + dag + '_' + uur;
-                const alBezet = parseInt(localStorage.getItem(sleutel) || '0', 10);
-
-                if (alBezet + personen > 30) {
-                    const vrij = 30 - alBezet;
-                    lokaleMelding.classList.add('melding-fout');
-                    lokaleMelding.textContent = `Helaas, er zijn op ${dag} om ${uur} uur nog maar ${vrij} plekken vrij.`;
+                if (resultaat.succes) {
+                    meldingBox.classList.add('melding-goed');
+                    meldingBox.textContent = resultaat.melding;
+                    document.getElementById('vrije-plekken-tekst').textContent =
+                        `Beschikbaar op ${dag} (${datum}) om ${uur} uur: nog ${resultaat.vrije_plekken} van de 30 plekken vrij`;
+                    form.reset();
+                    datumInput.value = vandaag;
                 } else {
-                    localStorage.setItem(sleutel, alBezet + personen);
-                    const nieuweVrij = 30 - (alBezet + personen);
-                    lokaleMelding.classList.add('melding-goed');
-                    lokaleMelding.textContent = `Gelukt ${naam}! Tafel voor ${personen} personen gereserveerd op ${dag} om ${uur} uur. (Nog ${nieuweVrij} plekken vrij op dit tijdstip).`;
-                    document.getElementById('vrije-plekken-tekst').textContent = `Beschikbaar op ${dag} om ${uur} uur: nog ${nieuweVrij} van de 30 plekken vrij`;
+                    meldingBox.classList.add('melding-fout');
+                    meldingBox.textContent = resultaat.melding;
                 }
+            } catch (err) {
+                meldingBox.classList.add('melding-fout');
+                meldingBox.textContent = 'Opslaan mislukt. Controleer of Apps Script is gepubliceerd voor "Iedereen".';
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Bevestig reservering';
             }
         });
     </script>
