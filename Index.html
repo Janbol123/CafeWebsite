@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Café Pluk Amsterdam | Authentieke Bruine Kroeg & Reserveren</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-donker: #140c07;
+            --bg-sectie: #1c110a;
+            --bg-kaart: #26170e;
+            --bg-input: #140c07;
+            --goud: #e09f45;
+            --goud-licht: #f2be72;
+            --goud-hover: #c9862c;
+            --tekst-licht: #f7ede2;
+            --tekst-zacht: #cbb8a2;
+            --rand: #4f321e;
+            --schaduw: 0 20px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-donker);
+            color: var(--tekst-licht);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            line-height: 1.65;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .logo {
+            font-family: 'Playfair Display', serif;
+        }
+
+        nav {
+            background-color: rgba(20, 12, 7, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--rand);
+            padding: 16px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.65rem;
+            font-weight: 700;
+            color: var(--goud);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 28px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--tekst-licht);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--goud);
+        }
+
+        .btn-nav {
+            background: linear-gradient(135deg, var(--goud), var(--goud-hover));
+            color: #140c07 !important;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 700 !important;
+            box-shadow: 0 4px 15px rgba(224, 159, 69, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s !important;
+        }
+
+        .btn-nav:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(224, 159, 69, 0.45);
+        }
+
+        .hero {
+            background: radial-gradient(circle at center, rgba(38, 23, 14, 0.45) 0%, rgba(20, 12, 7, 0.96) 100%),
+                        url('https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+            padding: 120px 20px 110px 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--rand);
+        }
+
+        .badge {
+            display: inline-block;
+            background-color: rgba(224, 159, 69, 0.15);
+            border: 1px solid var(--goud);
+            color: var(--goud-licht);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 5vw, 4.2rem);
+            color: var(--tekst-licht);
+            margin-bottom: 18px;
+            line-height: 1.15;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.85);
+        }
+
+        .hero h1 span {
+            color: var(--goud);
+            font-style: italic;
+        }
+
+        .hero p {
+            font-size: 1.15rem;
+            max-width: 640px;
+            margin: 0 auto 36px auto;
+            color: var(--tekst-zacht);
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-hero {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--goud), var(--goud-hover));
+            color: #140c07;
+            padding: 15px 34px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            text-decoration: none;
+            border-radius: 8px;
+            box-shadow: 0 8px 25px rgba(224, 159, 69, 0.35);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-hero:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(224, 159, 69, 0.5);
+        }
+
+        .btn-secundair {
+            display: inline-block;
+            background-color: rgba(38, 23, 14, 0.8);
+            border: 1px solid var(--rand);
+            color: var(--tekst-licht);
+            padding: 15px 30px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        .btn-secundair:hover {
+            border-color: var(--goud);
+            background-color: var(--bg-kaart);
+        }
+
+        .container {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 80px 20px;
+        }
+
+        .sectie-kop {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .sectie-kop h2 {
+            color: var(--goud);
+            font-size: clamp(1.9rem, 3.5vw, 2.6rem);
+            margin-bottom: 12px;
+        }
+
+        .sectie-kop p {
+            color: var(--tekst-zacht);
+            max-width: 580px;
+            margin: 0 auto;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 28px;
+        }
+
+        .sfeer-kaart {
+            background: linear-gradient(180deg, var(--bg-kaart) 0%, #1d110a 100%);
+            border: 1px solid var(--rand);
+            border-radius: 14px;
+            padding: 32px 26px;
+            transition: transform 0.25s, border-color 0.25s;
+        }
+
+        .sfeer-kaart:hover {
+            transform: translateY(-5px);
+            border-color: var(--goud);
+        }
+
+        .icoon-cirkel {
+            width: 52px;
+            height: 52px;
+            background-color: rgba(224, 159, 69, 0.15);
+            border: 1px solid rgba(224, 159, 69, 0.4);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 18px;
+        }
+
+        .sfeer-kaart h3 {
+            color: var(--tekst-licht);
+            margin-bottom: 10px;
+            font-size: 1.35rem;
+        }
+
+        .sfeer-kaart p {
+            color: var(--tekst-zacht);
+            font-size: 0.95rem;
+        }
+
+        .reserveren-sectie {
+            background-color: var(--bg-sectie);
+            border-top: 1px solid var(--rand);
+            border-bottom: 1px solid var(--rand);
+        }
+
+        .reserveren-wrapper {
+            background-color: var(--bg-kaart);
+            border: 1px solid var(--rand);
+            border-radius: 16px;
+            padding: 42px;
+            max-width: 640px;
+            margin: 0 auto;
+            box-shadow: var(--schaduw);
+        }
+
+        .capaciteit-pill {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background-color: rgba(20, 12, 7, 0.7);
+            border: 1px solid var(--rand);
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: var(--goud-licht);
+            margin-bottom: 26px;
+        }
+
+        .form-rij {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 560px) {
+            .form-rij {
+                grid-template-columns: 1fr;
+            }
+            .nav-links a:not(.btn-nav) {
+                display: none;
+            }
+            .reserveren-wrapper {
+                padding: 26px 20px;
+            }
+        }
+
+        .form-groep {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--tekst-licht);
+            font-weight: 600;
+            font-size: 0.92rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 13px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--rand);
+            background-color: var(--bg-input);
+            color: var(--tekst-licht);
+            font-family: inherit;
+            font-size: 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            color-scheme: dark;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--goud);
+            box-shadow: 0 0 0 3px rgba(224, 159, 69, 0.2);
+        }
+
+        button.btn-submit {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--goud), var(--goud-hover));
+            color: #140c07;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.08rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            margin-top: 6px;
+            box-shadow: 0 6px 20px rgba(224, 159, 69, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button.btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(224, 159, 69, 0.45);
+        }
+
+        button.btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .melding-goed {
+            background-color: rgba(36, 89, 51, 0.35);
+            border: 1px solid #48b868;
+            color: #d7f7e0;
+            padding: 15px 18px;
+            border-radius: 8px;
+            margin-bottom: 22px;
+            font-weight: 500;
+        }
+
+        .melding-fout {
+            background-color: rgba(135, 34, 34, 0.35);
+            border: 1px solid #e05252;
+            color: #fce4e4;
+            padding: 15px 18px;
+            border-radius: 8px;
+            margin-bottom: 22px;
+            font-weight: 500;
+        }
+
+        .verborgen {
+            display: none;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 24px;
+            text-align: center;
+        }
+
+        .info-item h4 {
+            color: var(--goud);
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            margin-bottom: 6px;
+        }
+
+        .info-item p {
+            color: var(--tekst-zacht);
+            font-size: 0.95rem;
+        }
+
+        footer {
+            background-color: #0d0704;
+            border-top: 1px solid var(--rand);
+            text-align: center;
+            padding: 24px;
+            font-size: 0.88rem;
+            color: #8c7a6b;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="#" class="logo">🍺 Café Pluk</a>
+        <div class="nav-links">
+            <a href="#over-ons">Over Pluk</a>
+            <a href="#kaart">Op de tap</a>
+            <a href="#locatie">Openingstijden</a>
+            <a href="#reserveren" class="btn-nav">Tafel reserveren</a>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="badge">Sinds 1984 • Prinsengracht Amsterdam</div>
+        <h1>Welkom bij <span>Café Pluk</span></h1>
+        <p>Dé authentieke Amsterdamse bruine kroeg waar het bier koud staat, de bitterballen gloeiendheet zijn en elke avond eindigt met een goed verhaal.</p>
+        <div class="hero-buttons">
+            <a href="#reserveren" class="btn-hero">Reserveer direct je tafel</a>
+            <a href="#over-ons" class="btn-secundair">Ontdek onze kroeg</a>
+        </div>
+    </header>
+
+    <section id="over-ons" class="container">
+        <div class="sectie-kop">
+            <h2>De echte Amsterdamse kroegsfeer</h2>
+            <p>Of je nu langskomt voor een snelle vrijdagmiddagborrel of een hele avond met vrienden: bij Pluk schuif je altijd gezellig aan.</p>
+        </div>
+
+        <div id="kaart" class="grid-3">
+            <div class="sfeer-kaart">
+                <div class="icoon-cirkel">🍻</div>
+                <h3>12 Bieren van de tap</h3>
+                <p>Van een strak getapt Amsterdams pilsje tot kruidige tripels en seizoensbieren van lokale brouwerijen.</p>
+            </div>
+            <div class="sfeer-kaart">
+                <div class="icoon-cirkel">🧀</div>
+                <h3>Borrelplanken & Classics</h3>
+                <p>Ambachtelijke rundvleesbitterballen, oude Amsterdamse kaas met mosterd en onze rijkgevulde Pluk-plank.</p>
+            </div>
+            <div class="sfeer-kaart">
+                <div class="icoon-cirkel">🕯️</div>
+                <h3>Warm & Ongedwongen</h3>
+                <p>Donker eikenhout, Perzische tapijtjes op tafel en fijne muziek op de achtergrond. Precies zoals een kroeg hoort te zijn.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="reserveren" class="reserveren-sectie">
+        <div class="container">
+            <div class="sectie-kop">
+                <h2>Reserveer een tafel</h2>
+                <p>Kies makkelijk je datum en het gewenste uur. Je reservering komt direct in onze gezamenlijke planning.</p>
+            </div>
+
+            <div class="reserveren-wrapper">
+                <div class="capaciteit-pill">
+                    <span>🪑</span>
+                    <span id="vrije-plekken-tekst">Capaciteit per tijdstip: maximaal 30 plekken beschikbaar</span>
+                </div>
+
+                <div id="melding-box" class="verborgen"></div>
+
+                <form id="reserveringsForm">
+                    <div class="form-groep">
+                        <label for="naam">Je naam</label>
+                        <input type="text" id="naam" name="naam" placeholder="Bijv. Sanne de Vries" required>
+                    </div>
+
+                    <div class="form-rij">
+                        <div class="form-groep">
+                            <label for="datum">Kies een datum</label>
+                            <input type="date" id="datum" name="datum" required>
+                        </div>
+
+                        <div class="form-groep">
+                            <label for="uur">Kies een tijdstip (uur)</label>
+                            <select id="uur" name="uur" required>
+                                <option value="" disabled selected>Kies een uur...</option>
+                                <option value="15:00">15:00 uur (Middagborrel)</option>
+                                <option value="16:00">16:00 uur</option>
+                                <option value="17:00">17:00 uur (Vrijmibo)</option>
+                                <option value="18:00">18:00 uur</option>
+                                <option value="19:00">19:00 uur (Avond)</option>
+                                <option value="20:00">20:00 uur</option>
+                                <option value="21:00">21:00 uur</option>
+                                <option value="22:00">22:00 uur</option>
+                                <option value="23:00">23:00 uur (Laat)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-groep">
+                        <label for="persoon">Aantal personen</label>
+                        <select id="persoon" name="persoon" required>
+                            <option value="1">1 persoon</option>
+                            <option value="2" selected>2 personen</option>
+                            <option value="3">3 personen</option>
+                            <option value="4">4 personen</option>
+                            <option value="5">5 personen</option>
+                            <option value="6">6 personen</option>
+                            <option value="8">8 personen (Grote tafel)</option>
+                            <option value="10">10 personen (Groep)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="btn-submit">Bevestig reservering</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section id="locatie" class="container">
+        <div class="info-grid">
+            <div class="info-item">
+                <h4>📍 Adres</h4>
+                <p>Prinsengracht 142<br>1016 HA Amsterdam</p>
+            </div>
+            <div class="info-item">
+                <h4>🕒 Openingstijden</h4>
+                <p>Di t/m Do: 15:00 – 01:00<br>Vr t/m Zo: 15:00 – 03:00</p>
+            </div>
+            <div class="info-item">
+                <h4>📞 Contact</h4>
+                <p>020 - 555 0142<br>welkom@cafepluk.nl</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        &copy; 2026 Café Pluk Amsterdam — Alle rechten voorbehouden
+    </footer>
+
+    <script>
+        const datumInput = document.getElementById('datum');
+        const uurSelect = document.getElementById('uur');
+        const form = document.getElementById('reserveringsForm');
+        const meldingBox = document.getElementById('melding-box');
+        const submitBtn = document.getElementById('submitBtn');
+
+        // Blokkeer datums in het verleden en zet standaard op vandaag
+        const vandaag = new Date().toISOString().split('T')[0];
+        datumInput.setAttribute('min', vandaag);
+        datumInput.value = vandaag;
+
+        function haalWeekdagOp(datumTekst) {
+            const dagen = ['Zondag', 'Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag'];
+            const d = new Date(datumTekst + 'T12:00:00');
+            return dagen[d.getDay()];
+        }
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const naam = document.getElementById('naam').value.trim();
+            const datum = datumInput.value;
+            const dag = haalWeekdagOp(datum);
+            const uur = uurSelect.value;
+            const persoon = parseInt(document.getElementById('persoon').value, 10);
+
+            meldingBox.classList.remove('verborgen', 'melding-goed', 'melding-fout');
+
+            const gekozenMoment = new Date(datum + 'T' + uur);
+            if (gekozenMoment < new Date()) {
+                meldingBox.classList.add('melding-fout');
+                meldingBox.textContent = 'Je kunt geen tafel reserveren op een tijdstip dat vandaag al voorbij is.';
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Bezig met opslaan...';
+
+            // Stuur de gegevens rechtstreeks naar Code.gs binnen Apps Script
+            google.script.run
+                .withSuccessHandler(function(resultaat) {
+                    if (resultaat.succes) {
+                        meldingBox.classList.add('melding-goed');
+                        meldingBox.textContent = resultaat.melding;
+                        document.getElementById('vrije-plekken-tekst').textContent =
+                            `Beschikbaar op ${dag} (${datum}) om ${uur} uur: nog ${resultaat.vrije_plekken} van de 30 plekken vrij`;
+                        form.reset();
+                        datumInput.value = vandaag;
+                    } else {
+                        meldingBox.classList.add('melding-fout');
+                        meldingBox.textContent = resultaat.melding;
+                    }
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Bevestig reservering';
+                })
+                .withFailureHandler(function(fout) {
+                    meldingBox.classList.add('melding-fout');
+                    meldingBox.textContent = 'Fout bij opslaan: ' + fout.message;
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Bevestig reservering';
+                })
+                .slaReserveringOp({
+                    naam: naam,
+                    dag: dag,
+                    uur: uur,
+                    datum: datum,
+                    persoon: persoon
+                });
+        });
+    </script>
+</body>
+</html>
