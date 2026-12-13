@@ -17,4 +17,4 @@ De klant is de eigenaar van Café Pluk in Amsterdam. Hij wil een website in een 
 
 ## Code en demo
 - [Broncode](https://github.com/Janbol123/molecuul-master-game)
-- [Open de demo] https://script.google.com/a/macros/fiorettileerling.nl/s/AKfycbz_lpYXswHuqv2ebXPmdQv8GFeKgrCx-VX1_bTP_qp4Q_gQiYTdFXjeRVUxbTVLoL9P/exec*(<- pas deze link later aan zodra jullie een live demo-link hebben)*
+- [Open de demo] (<- pas deze link later aan zodra jullie een live demo-link hebben)*
